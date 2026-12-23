@@ -1,0 +1,7 @@
+<job_desc>
+ <task>
+  <application>dnetc521-linux-amd64-opencl</application>
+  <checkpoint_filename>chkpoint</checkpoint_filename>
+  <command_line>-ini dnetc.ini -runoffline -multiok=1</command_line>
+ </task>
+</job_desc>
