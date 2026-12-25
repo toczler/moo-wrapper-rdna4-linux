@@ -12,6 +12,14 @@ Die Lösung ist BOINCs **anonymous platform** (`app_info.xml`):
 4. [config/job-opencl_ati_101-linux-local.xml](config/job-opencl_ati_101-linux-local.xml) und [config/app_info.xml](config/app_info.xml) dazulegen.
 5. Alles **bei gestopptem BOINC-Client** nach `/var/lib/boinc/projects/moowrap.net/` kopieren, dann den Client starten.
 
+## Alternative: OpenCL von AMD (ROCm)
+
+Mit dem AMD-eigenen OpenCL aus ROCm 7.2.3 läuft Moo! auf derselben Karte schneller: etwa 10,5 statt 8,3 Mrd. Schlüssel pro Sekunde, Selbsttest ebenfalls 32/32. Die GPU-App von **Eternity II** läuft sogar nur damit. Mit Mesa allein brechen ihre Aufgaben ab (`GPU 0 does not exist; this runtime has 0`).
+
+1. [config/get-rocm-opencl.sh](config/get-rocm-opencl.sh) lädt die AMD-Pakete (für Ubuntu 24.04), prüft die Prüfsummen und entpackt sie.
+2. Nach `/opt/rocm-7.2.3` kopieren und einen eigenen Treiberordner nur für BOINC anlegen.
+3. Mit [config/40-amd-opencl.conf](config/40-amd-opencl.conf) den BOINC-Dienst umstellen. Das gilt für die OpenCL-Aufgaben aller Projekte, der Rest des Systems bleibt bei Mesa.
+
 Alle Befehle und Erklärungen stehen in der [englischen README](README.md).
 
 Inoffizielle Anleitung, nicht verbunden mit Moo! Wrapper, distributed.net, BOINC oder AMD. Von **Toczler**, mit KI-Unterstützung (Claude). Lizenz: [MIT](LICENSE) (gilt nur für die Dateien in diesem Repo).

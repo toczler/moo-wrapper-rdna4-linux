@@ -17,6 +17,8 @@ The server gives no reason. Other OpenCL projects (e.g. Einstein@Home) run fine 
 
 The Linux app itself works on this hardware. The distributed.net client passes its built-in self-test (`dnetc -test rc5-72`: 32/32 passed) and crunches at about 8.3 Gkeys/s on an RX 9060 XT. Running it via BOINC's **anonymous platform** (`app_info.xml`) bypasses the server-side check.
 
+There is also a [faster alternative with AMD's own OpenCL driver](#alternative-driver-amds-opencl-rocm), which the Eternity II GPU app needs as well.
+
 ## Tested setup
 
 - Debian 13 (trixie), kernel 7.3, BOINC client 8.2.13
@@ -176,6 +178,57 @@ RUSTICL_ENABLE=radeonsi ./dnetc521-linux-amd64-opencl -bench rc5-72   # find the
 
 If your system has an integrated GPU as well (e.g. Ryzen 7000/9000), dnetc lists it as a second OpenCL device. The BOINC wrapper passes `-devicenum` for the GPU that BOINC assigns, so only the dedicated card is used.
 
+## Alternative driver: AMD's OpenCL (ROCm)
+
+Everything above uses Mesa's Rusticl. The same `app_info.xml` setup also works with **AMD's own OpenCL driver** from ROCm, and it is faster on our card:
+
+| OpenCL driver | dnetc speed (RX 9060 XT) | Self-test |
+|---|---|---|
+| Mesa Rusticl 26.1 | about 8.3 Gkeys/s | 32/32 |
+| AMD ROCm 7.2.3 | about 10.5 Gkeys/s | 32/32 |
+
+It is also **required for the GPU app of [Eternity II](https://boinc.eternityathome.org/eternity/)** (`opencl_e2_amd…`). That app only accepts the platform "AMD Accelerated Parallel Processing". With Rusticl alone, its GPU tasks stop after up to two minutes with:
+
+```
+bwgpu: GPU 0 does not exist; this runtime has 0 (no substitution)
+```
+
+AMD has no ROCm 7.2.3 packages for Debian 13, so this uses the ones for Ubuntu 24.04, unpacked to `/opt` without adding a package source. There are no automatic updates.
+
+**1. Download and unpack** (about 60 MB, SHA256 sums are checked) with [config/get-rocm-opencl.sh](config/get-rocm-opencl.sh). Run it in an empty folder:
+
+```sh
+mkdir rocm && cd rocm
+bash /path/to/get-rocm-opencl.sh
+```
+
+**2. Install it for the BOINC service only.** The separate vendor folder keeps the rest of the system on Mesa:
+
+```sh
+sudo cp -a --no-preserve=ownership root/opt/rocm-7.2.3 /opt/
+sudo mkdir -p /etc/boinc-client/opencl-vendors
+echo /opt/rocm-7.2.3/lib/libamdocl64.so | sudo tee /etc/boinc-client/opencl-vendors/amdocl64.icd
+```
+
+**3. Check that BOINC's user sees the card.** It must be in the `render` group (`sudo usermod -aG render boinc`):
+
+```sh
+sudo -u boinc env LD_LIBRARY_PATH=/opt/rocm-7.2.3/lib ROCR_VISIBLE_DEVICES=0 \
+  OCL_ICD_VENDORS=/etc/boinc-client/opencl-vendors clinfo -l
+```
+
+This should list exactly one device, your dedicated card (`gfx1200` here). If it shows the integrated GPU, use another number for `ROCR_VISIBLE_DEVICES`, here and in the next step.
+
+**4. Switch the service over** with [config/40-amd-opencl.conf](config/40-amd-opencl.conf):
+
+```sh
+sudo cp 40-amd-opencl.conf /etc/systemd/system/boinc-client.service.d/
+sudo systemctl daemon-reload
+sudo systemctl restart boinc-client
+```
+
+The event log should now show a driver version like `3581.0 (HSA1.1,LC)` for the GPU. This affects the OpenCL tasks of **all** BOINC projects. To go back to Rusticl, delete `40-amd-opencl.conf`, then reload and restart again.
+
 ## Files in this repository
 
 | File | Purpose |
@@ -183,6 +236,8 @@ If your system has an integrated GPU as well (e.g. Ryzen 7000/9000), dnetc lists
 | [config/app_info.xml](config/app_info.xml) | BOINC anonymous platform definition for Moo! (`dnetc`, version 105, `opencl_ati_101`) |
 | [config/job-opencl_ati_101-linux-local.xml](config/job-opencl_ati_101-linux-local.xml) | Job file for the wrapper, runs the Linux OpenCL dnetc client |
 | [config/20-opencl.conf](config/20-opencl.conf) | systemd drop-in that enables Rusticl on radeonsi for the BOINC service |
+| [config/get-rocm-opencl.sh](config/get-rocm-opencl.sh) | Downloads, checks and unpacks AMD's OpenCL runtime (optional) |
+| [config/40-amd-opencl.conf](config/40-amd-opencl.conf) | systemd drop-in that switches the BOINC service to AMD's OpenCL (optional) |
 
 The Moo! wrapper and the distributed.net client are **not** included. Download them from the Moo! Wrapper project as shown above.
 
