@@ -23,3 +23,5 @@ Mit dem AMD-eigenen OpenCL aus ROCm 7.2.3 läuft Moo! auf derselben Karte schnel
 Alle Befehle und Erklärungen stehen in der [englischen README](README.md).
 
 Inoffizielle Anleitung, nicht verbunden mit Moo! Wrapper, distributed.net, BOINC oder AMD. Von **Toczler**, mit KI-Unterstützung (Claude). Lizenz: [MIT](LICENSE) (gilt nur für die Dateien in diesem Repo).
+
+**Hotspot zu heiß?** Bei 135 statt 170 W ist der Hotspot etwa 8 °C kühler, Moo! nur 5 % langsamer: [rdna4-boinc-power-tuning](https://github.com/toczler/rdna4-boinc-power-tuning).

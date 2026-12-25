@@ -231,6 +231,10 @@ sudo systemctl restart boinc-client
 
 The event log should now show a driver version like `3581.0 (HSA1.1,LC)` for the GPU. This affects the OpenCL tasks of **all** BOINC projects. To go back to Rusticl, delete `40-amd-opencl.conf`, then reload and restart again.
 
+## Lower hotspot temperature
+
+Moo! keeps every shader busy, so the hotspot runs hotter than with other projects (85–90 °C at 170 W on an RX 9060 XT). A lower power limit helps a lot: at 135 W the hotspot drops by about 8 °C for 5 % fewer keys. Measurements, a sweep script and a systemd service: [rdna4-boinc-power-tuning](https://github.com/toczler/rdna4-boinc-power-tuning).
+
 ## Files in this repository
 
 | File | Purpose |
