@@ -14,7 +14,7 @@ Die Lösung ist BOINCs **anonymous platform** (`app_info.xml`):
 
 ## Alternative: OpenCL von AMD (ROCm)
 
-Mit dem AMD-eigenen OpenCL aus ROCm 7.2.3 läuft Moo! auf derselben Karte schneller: etwa 10,5 statt 8,3 Mrd. Schlüssel pro Sekunde, Selbsttest ebenfalls 32/32. Die GPU-App von **Eternity II** läuft sogar nur damit. Mit Mesa allein brechen ihre Aufgaben ab (`GPU 0 does not exist; this runtime has 0`).
+Mit dem AMD-eigenen OpenCL aus ROCm 7.2.3 läuft Moo! auf derselben Karte schneller: etwa 10,5 statt 8,3 Mrd. Schlüssel pro Sekunde, Selbsttest ebenfalls 32/32. Die GPU-App von **Eternity II** läuft sogar nur damit. Mit Mesa allein brechen ihre Aufgaben ab (`GPU 0 does not exist; this runtime has 0`), siehe [eternity2-boinc-amd-linux](https://github.com/toczler/eternity2-boinc-amd-linux).
 
 1. [config/get-rocm-opencl.sh](config/get-rocm-opencl.sh) lädt die AMD-Pakete (für Ubuntu 24.04), prüft die Prüfsummen und entpackt sie.
 2. Nach `/opt/rocm-7.2.3` kopieren und einen eigenen Treiberordner nur für BOINC anlegen.

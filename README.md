@@ -193,6 +193,8 @@ It is also **required for the GPU app of [Eternity II](https://boinc.eternityath
 bwgpu: GPU 0 does not exist; this runtime has 0 (no substitution)
 ```
 
+Details for Eternity II: [eternity2-boinc-amd-linux](https://github.com/toczler/eternity2-boinc-amd-linux).
+
 AMD has no ROCm 7.2.3 packages for Debian 13, so this uses the ones for Ubuntu 24.04, unpacked to `/opt` without adding a package source. There are no automatic updates.
 
 **1. Download and unpack** (about 60 MB, SHA256 sums are checked) with [config/get-rocm-opencl.sh](config/get-rocm-opencl.sh). Run it in an empty folder:
